@@ -3,10 +3,12 @@ s3 = load_dynamic('../s3/app.star')
 
 def app(cfg):
     """Apache Airflow (official chart, with its PostgreSQL) and its web UI and API; see README.md. Depends on
-    S3, creates its buckets cfg.airflow.logs_bucket (task logs) and cfg.airflow.dags_bucket (DAGs, the only DAG
-    bundle, filled from apps/airflow/dags with the button "Sync DAGs"); connection aws_default in values.yaml."""
+    S3 and Snowflake, creates its S3 buckets cfg.airflow.logs_bucket (task logs) and cfg.airflow.dags_bucket (DAGs, the
+    only DAG bundle, filled from apps/airflow/dags with the button "Sync DAGs"); connections aws_default and
+    snowflake_default in values.yaml."""
     url = lib.url(cfg, 'airflow')
-    resource_deps = ['s3'] + s3['bucket'](cfg, cfg.airflow.logs_bucket) + s3['bucket'](cfg, cfg.airflow.dags_bucket)
+    resource_deps = (['s3', 'snowflake'] +
+                     s3['bucket'](cfg, cfg.airflow.logs_bucket) + s3['bucket'](cfg, cfg.airflow.dags_bucket))
     lib.helm(cfg, 'airflow', {
         'createUserJob': {'defaultUser': {'username': cfg.airflow.user, 'password': cfg.airflow.password}},
         'config': {

@@ -17,9 +17,15 @@ createUserJob:
   useHelmHooks: false
 
 # connection aws_default (task logs, DAG bundle, DAGs): S3 of the app s3, with its keys from its Secret "s3"
+# connection snowflake_default: the app snowflake (fakesnow, any account, user and password) through Traefik (the hook
+# always uses HTTPS; *.localhost.direct resolves to Traefik in the cluster, see apps/traefik/app.star)
 env:
 - name: AIRFLOW_CONN_AWS_DEFAULT
   value: '{"conn_type": "aws", "extra": {"endpoint_url": "http://s3:8333", "region_name": "us-east-1"}}'
+- name: AIRFLOW_CONN_SNOWFLAKE_DEFAULT
+  value: >-
+    {"conn_type": "snowflake", "login": "airflow", "password": "airflow",
+    "extra": {"account": "fakesnow", "host": "snowflake.localhost.direct", "port": 443}}
 secret:
 - envName: AWS_ACCESS_KEY_ID
   secretName: s3

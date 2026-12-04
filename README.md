@@ -36,12 +36,12 @@ to expire. `*.localhost.direct` resolves to 127.0.0.1, so no hosts file changes 
 
 | App | URL | In the cluster | Notes |
 |---|---|---|---|
-| `airflow` | https://airflow.localhost.direct | `airflow-api-server:8080` | Apache Airflow 3 (official chart, KubernetesExecutor, own PostgreSQL); login `airflow.user` / `airflow.password`; needs `s3`: task logs in bucket `airflow.logs_bucket`, DAGs from bucket `airflow.dags_bucket` (picked up within 30s), synced from [apps/airflow/dags](apps/airflow/dags) with the button *Sync DAGs* |
+| `airflow` | https://airflow.localhost.direct | `airflow-api-server:8080` | Apache Airflow 3 (official chart, KubernetesExecutor, own PostgreSQL); login `airflow.user` / `airflow.password`; needs `s3` and `snowflake` (connection `snowflake_default`, needs `tls: true`): task logs in bucket `airflow.logs_bucket`, DAGs from bucket `airflow.dags_bucket` (picked up within 30s), synced from [apps/airflow/dags](apps/airflow/dags) with the button *Sync DAGs* |
 | `mysql` | https://ui-mysql.localhost.direct (phpMyAdmin) | `mysql:3306` | MySQL 8.0, database `mysql.database`, user `root` / `mysql.root_password` |
 | `rabbitmq` | https://ui-rabbitmq.localhost.direct (management UI) | `rabbitmq:5672` | login `rabbitmq.user` / `rabbitmq.password` |
 | `s3` | https://s3.localhost.direct, https://ui-s3.localhost.direct (WebGUI) | `s3:8333` | Versity Gateway, bucket `s3.bucket` (more buckets: `bucket()`, a button to sync a folder into a bucket: `sync_button()`, both in [apps/s3/app.star](apps/s3/app.star)); keys `s3.access_key` / `s3.secret_key`; with `s3.enabled: false` only when selected or needed by another app |
 | `snowflake` | https://snowflake.localhost.direct (API), https://ui-snowflake.localhost.direct (web UI) | `snowflake:8080` (HTTP) | Snowflake emulator [fakesnow](https://github.com/tekumara/fakesnow) (DuckDB), in-memory (data lost on restart); Snowflake connector with `host`, `port`, `protocol` and any `account`, `user`, `password` |
-| `traefik` | | | ingress controller on localhost:80/443, the cluster's default IngressClass |
+| `traefik` | | | ingress controller on localhost:80/443, the cluster's default IngressClass; resource `coredns` makes `*.localhost.direct` resolve to it in the cluster too, so pods reach apps at their public URLs |
 
 The UIs of `mysql`, `rabbitmq`, `s3` and `snowflake` can be turned off with `<app>.ui: false` in the configuration.
 Tilt shows each app's URLs as links.
