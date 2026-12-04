@@ -30,16 +30,36 @@ update_settings(
 namespace_create(cfg.namespace)
 k8s_resource(new_name='namespace', objects=['%s:namespace' % cfg.namespace], labels=['misc'])
 
-# every apps/<name>/app.star defines app(cfg), which deploys the app (with its Ingresses)
-for file in sorted([f for f in listdir('apps', recursive=True) if os.path.basename(f) == 'app.star']):
-    load_dynamic(file)['app'](cfg)
-
-# always enabled: the ingress controller (an app, but no app depends on it)
-misc = ['namespace', 'traefik']
+# every apps/<name>/app.star defines app(cfg), which deploys the app and may return the names of the resources it
+# depends on (resource_deps)
+app_names = sorted([os.path.basename(os.path.dirname(f)) for f in listdir('apps', recursive=True)
+                    if os.path.basename(f) == 'app.star' and
+                    os.path.dirname(os.path.dirname(f)) == os.path.abspath('apps')])
 
 config.define_string_list('to-run', args=True)
 args = config.parse()
+
 to_run = args.get('to-run', [])
-if to_run:
-    # Tilt enables the resources they depend on (resource_deps) itself
-    config.set_enabled_resources(misc + to_run)
+for app in to_run:
+    if app not in app_names:
+        fail('unknown app %s, apps: %s' % (app, ', '.join(app_names)))
+
+def app_disabled(app):
+    """app is disabled only if cfg.<app>.enabled is false"""
+    return (hasattr(cfg, app)
+            and type(getattr(cfg, app)) == 'struct'
+            and getattr(getattr(cfg, app), 'enabled', True) == False)
+
+# deployed: traefik (no app depends on it),
+# the selected apps (default: those not disabled) and,
+# repeatedly, the apps the deployed ones depend on
+apps = {}  # deployed app -> its resource_deps
+
+new_apps = set(['traefik'] + (to_run or [a for a in app_names if not app_disabled(a)]))
+for _ in app_names:  # every round deploys at least one more app
+    for app in new_apps:
+        apps[app] = load_dynamic('apps/%s/app.star' % app)['app'](cfg) or []
+    # apps among the resource_deps of the deployed ones, not deployed yet
+    new_apps = set([d for d in lib.flatten(apps.values()) if d in app_names and d not in apps])
+    if not new_apps:
+        break

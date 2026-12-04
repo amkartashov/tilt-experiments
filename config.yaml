@@ -16,7 +16,7 @@ mysql:
   ui: true
 
 s3:
-  # deploy S3 (Versity Gateway)
+  # enabled by default; when false, only when selected or needed by an enabled app (airflow)
   enabled: true
   access_key: s3-access-key
   secret_key: s3-53cr37-k3y

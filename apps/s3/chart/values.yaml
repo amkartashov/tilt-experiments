@@ -5,9 +5,6 @@ image: versity/versitygw:v1.11.0
 accessKey: ""
 secretKey: ""
 
-# bucket created if missing (on every install and upgrade); set from cfg.s3.bucket
-bucket: app
-
 # enable the Versity WebGUI (port 8080); set from cfg.s3.ui
 ui: true
 
