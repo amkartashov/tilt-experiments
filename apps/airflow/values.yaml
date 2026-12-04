@@ -8,24 +8,24 @@ statsd:
 # fixed, otherwise regenerated on every helm upgrade (restarting the pods and logging users out)
 apiSecretKey: 41rf10w-4p1-53cr37-k3y
 jwtSecret: 41rf10w-jw7-53cr37-k3y-41rf10w-jw7-53cr37-k3y
+# fixed, otherwise connections encrypted with a previous key can't be read (500 on the connections page): in an own
+# Secret, applied on every install and upgrade (the chart creates its Secret only on install, with a random key)
+fernetKeySecretName: airflow-fernet
+extraSecrets:
+  airflow-fernet:
+    stringData: |
+      fernet-key: op_mTCFgBFqJqOmFOIpAZeE33Y9RP1ySrd6e7NQYCMI=
 
 # plain Jobs instead of Helm hooks, so that helm upgrade returns at once and Tilt shows them (the pods wait for the
-# migrations themselves)
+# migrations themselves); deleted when finished, as an upgrade can't change an existing Job (e.g. its env)
 migrateDatabaseJob:
   useHelmHooks: false
+  ttlSecondsAfterFinished: 0
 createUserJob:
   useHelmHooks: false
+  ttlSecondsAfterFinished: 0
 
-# connection aws_default (task logs, DAG bundle, DAGs): S3 of the app s3, with its keys from its Secret "s3"
-# connection snowflake_default: the app snowflake (fakesnow, any account, user and password) through Traefik (the hook
-# always uses HTTPS; *.localhost.direct resolves to Traefik in the cluster, see apps/traefik/app.star)
-env:
-- name: AIRFLOW_CONN_AWS_DEFAULT
-  value: '{"conn_type": "aws", "extra": {"endpoint_url": "http://s3:8333", "region_name": "us-east-1"}}'
-- name: AIRFLOW_CONN_SNOWFLAKE_DEFAULT
-  value: >-
-    {"conn_type": "snowflake", "login": "airflow", "password": "airflow",
-    "extra": {"account": "fakesnow", "host": "snowflake.localhost.direct", "port": 443}}
+# keys of the S3 of the app s3 from its Secret "s3", used by the connection aws_default (apps/airflow/app.star)
 secret:
 - envName: AWS_ACCESS_KEY_ID
   secretName: s3
