@@ -1,0 +1,16 @@
+# tasks run in the scheduler: no Celery workers, Redis or Flower
+executor: LocalExecutor
+
+statsd:
+  enabled: false
+
+# fixed, otherwise regenerated on every helm upgrade (restarting the pods and logging users out)
+apiSecretKey: 41rf10w-4p1-53cr37-k3y
+jwtSecret: 41rf10w-jw7-53cr37-k3y-41rf10w-jw7-53cr37-k3y
+
+# plain Jobs instead of Helm hooks, so that helm upgrade returns at once and Tilt shows them (the pods wait for the
+# migrations themselves)
+migrateDatabaseJob:
+  useHelmHooks: false
+createUserJob:
+  useHelmHooks: false

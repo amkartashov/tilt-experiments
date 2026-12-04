@@ -30,3 +30,11 @@ rabbitmq:
   password: r4bb17mq-p455w0rd
   # management UI at http(s)://ui-rabbitmq.localhost.direct
   ui: true
+
+airflow:
+  # admin of the web UI at http(s)://airflow.localhost.direct
+  user: admin
+  password: 41rf10w-p455w0rd
+  # S3 buckets created for task logs and DAGs
+  logs_bucket: airflow-logs
+  dags_bucket: airflow-dags
