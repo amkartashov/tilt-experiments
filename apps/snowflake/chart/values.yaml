@@ -1,0 +1,17 @@
+# fakesnow image built by Tilt (apps/snowflake/image), set by helm_resource
+image:
+  repository: fakesnow
+  tag: latest
+
+# public URL as seen by the browser and local clients, also the Ingress' host (required), e.g.
+# https://snowflake.localhost.direct
+url: ""
+
+# deploy the web UI (Streamlit app, apps/snowflake/ui); set from cfg.snowflake.ui
+ui: true
+# its public URL, the Ingress' host (required with ui), e.g. https://ui-snowflake.localhost.direct; set from app.star
+uiUrl: ""
+# its image built by Tilt, set by helm_resource
+uiImage:
+  repository: snowflake-ui
+  tag: latest

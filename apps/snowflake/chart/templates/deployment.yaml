@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snowflake
+  labels:
+    app: snowflake
+spec:
+  replicas: 1
+  # in-memory: never two instances
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: snowflake
+  template:
+    metadata:
+      labels:
+        app: snowflake
+    spec:
+      containers:
+      # fakesnow: Snowflake emulator (DuckDB) with the Snowflake HTTP API, any account, user and password
+      - name: fakesnow
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          periodSeconds: 5

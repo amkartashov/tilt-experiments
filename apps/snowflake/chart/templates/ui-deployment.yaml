@@ -1,0 +1,34 @@
+{{- if .Values.ui }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: snowflake-ui
+  labels:
+    app: snowflake-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: snowflake-ui
+  template:
+    metadata:
+      labels:
+        app: snowflake-ui
+    spec:
+      containers:
+      # Streamlit app (apps/snowflake/ui/app.py)
+      - name: ui
+        image: {{ .Values.uiImage.repository }}:{{ .Values.uiImage.tag }}
+        env:
+        - name: SNOWFLAKE_HOST
+          value: snowflake
+        - name: SNOWFLAKE_PORT
+          value: "8080"
+        ports:
+        - containerPort: 8501
+        readinessProbe:
+          httpGet:
+            path: /_stcore/health
+            port: 8501
+          periodSeconds: 5
+{{- end }}

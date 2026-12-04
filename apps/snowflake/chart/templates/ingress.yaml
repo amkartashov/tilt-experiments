@@ -1,0 +1,17 @@
+# Ingress (the cluster's default IngressClass: the local ingress controller), host from url
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: snowflake
+spec:
+  rules:
+  - host: {{ (urlParse (required "url" .Values.url)).host }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: snowflake
+            port:
+              number: 8080

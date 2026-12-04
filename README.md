@@ -40,10 +40,11 @@ to expire. `*.localhost.direct` resolves to 127.0.0.1, so no hosts file changes 
 | `mysql` | https://ui-mysql.localhost.direct (phpMyAdmin) | `mysql:3306` | MySQL 8.0, database `mysql.database`, user `root` / `mysql.root_password` |
 | `rabbitmq` | https://ui-rabbitmq.localhost.direct (management UI) | `rabbitmq:5672` | login `rabbitmq.user` / `rabbitmq.password` |
 | `s3` | https://s3.localhost.direct, https://ui-s3.localhost.direct (WebGUI) | `s3:8333` | Versity Gateway, bucket `s3.bucket` (more buckets: `bucket()`, a button to sync a folder into a bucket: `sync_button()`, both in [apps/s3/app.star](apps/s3/app.star)); keys `s3.access_key` / `s3.secret_key`; with `s3.enabled: false` only when selected or needed by another app |
+| `snowflake` | https://snowflake.localhost.direct (API), https://ui-snowflake.localhost.direct (web UI) | `snowflake:8080` (HTTP) | Snowflake emulator [fakesnow](https://github.com/tekumara/fakesnow) (DuckDB), in-memory (data lost on restart); Snowflake connector with `host`, `port`, `protocol` and any `account`, `user`, `password` |
 | `traefik` | | | ingress controller on localhost:80/443, the cluster's default IngressClass |
 
-The UIs of `mysql`, `rabbitmq` and `s3` can be turned off with `<app>.ui: false` in the configuration. Tilt shows
-each app's URLs as links.
+The UIs of `mysql`, `rabbitmq`, `s3` and `snowflake` can be turned off with `<app>.ui: false` in the configuration.
+Tilt shows each app's URLs as links.
 
 ## Adding an app
 

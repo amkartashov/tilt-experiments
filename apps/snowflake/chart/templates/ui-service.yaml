@@ -1,0 +1,15 @@
+{{- if .Values.ui }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: snowflake-ui
+  labels:
+    app: snowflake-ui
+spec:
+  selector:
+    app: snowflake-ui
+  ports:
+  - name: http
+    port: 8501
+    targetPort: 8501
+{{- end }}

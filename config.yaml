@@ -25,6 +25,12 @@ s3:
   # Versity WebGUI at http(s)://ui-s3.localhost.direct
   ui: true
 
+snowflake:
+  # Snowflake emulator fakesnow, at http(s)://snowflake.localhost.direct and snowflake:8080 in the cluster
+  enabled: true
+  # web UI (Streamlit) at http(s)://ui-snowflake.localhost.direct
+  ui: true
+
 rabbitmq:
   user: admin
   password: r4bb17mq-p455w0rd
