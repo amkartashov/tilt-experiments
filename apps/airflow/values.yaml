@@ -1,5 +1,6 @@
-# tasks run in the scheduler: no Celery workers, Redis or Flower
-executor: LocalExecutor
+# every task runs in its own pod (no Celery workers, Redis or Flower); the pods get the env and secrets below, load the
+# DAGs from S3 and write their logs there
+executor: KubernetesExecutor
 
 statsd:
   enabled: false
