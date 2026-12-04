@@ -14,3 +14,15 @@ migrateDatabaseJob:
   useHelmHooks: false
 createUserJob:
   useHelmHooks: false
+
+# connection aws_default (task logs, DAG bundle, DAGs): S3 of the app s3, with its keys from its Secret "s3"
+env:
+- name: AIRFLOW_CONN_AWS_DEFAULT
+  value: '{"conn_type": "aws", "extra": {"endpoint_url": "http://s3:8333", "region_name": "us-east-1"}}'
+secret:
+- envName: AWS_ACCESS_KEY_ID
+  secretName: s3
+  secretKey: AWS_ACCESS_KEY_ID
+- envName: AWS_SECRET_ACCESS_KEY
+  secretName: s3
+  secretKey: AWS_SECRET_ACCESS_KEY

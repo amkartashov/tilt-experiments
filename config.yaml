@@ -35,6 +35,6 @@ airflow:
   # admin of the web UI at http(s)://airflow.localhost.direct
   user: admin
   password: 41rf10w-p455w0rd
-  # S3 buckets created for task logs and DAGs
+  # S3 buckets, created: task logs (remote logging) and DAGs (the only DAG bundle, refreshed every 30s)
   logs_bucket: airflow-logs
   dags_bucket: airflow-dags

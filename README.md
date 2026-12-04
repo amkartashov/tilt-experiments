@@ -36,7 +36,7 @@ to expire. `*.localhost.direct` resolves to 127.0.0.1, so no hosts file changes 
 
 | App | URL | In the cluster | Notes |
 |---|---|---|---|
-| `airflow` | https://airflow.localhost.direct | `airflow-api-server:8080` | Apache Airflow 3 (official chart, LocalExecutor, own PostgreSQL); login `airflow.user` / `airflow.password`; needs `s3`, buckets `airflow.logs_bucket` and `airflow.dags_bucket` |
+| `airflow` | https://airflow.localhost.direct | `airflow-api-server:8080` | Apache Airflow 3 (official chart, LocalExecutor, own PostgreSQL); login `airflow.user` / `airflow.password`; needs `s3`: task logs in bucket `airflow.logs_bucket`, DAGs from bucket `airflow.dags_bucket` (picked up within 30s) |
 | `mysql` | https://ui-mysql.localhost.direct (phpMyAdmin) | `mysql:3306` | MySQL 8.0, database `mysql.database`, user `root` / `mysql.root_password` |
 | `rabbitmq` | https://ui-rabbitmq.localhost.direct (management UI) | `rabbitmq:5672` | login `rabbitmq.user` / `rabbitmq.password` |
 | `s3` | https://s3.localhost.direct, https://ui-s3.localhost.direct (WebGUI) | `s3:8333` | Versity Gateway, bucket `s3.bucket` (more buckets: `bucket()` in [apps/s3/app.star](apps/s3/app.star)); keys `s3.access_key` / `s3.secret_key`; with `s3.enabled: false` only when selected or needed by another app |
