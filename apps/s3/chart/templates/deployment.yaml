@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: s3
+  labels:
+    app: s3
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: s3
+  template:
+    metadata:
+      labels:
+        app: s3
+      annotations:
+        # reads the credentials from Secret "s3" at startup only
+        checksum/credentials: {{ printf "%s/%s" .Values.accessKey .Values.secretKey | sha256sum }}
+    spec:
+      containers:
+      # Versity Gateway: S3 on a POSIX directory (bucket = directory under /data), root account = the S3 API key
+      - name: versitygw
+        image: {{ .Values.image }}
+        env:
+        - name: ROOT_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: s3
+              key: AWS_ACCESS_KEY_ID
+        - name: ROOT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: s3
+              key: AWS_SECRET_ACCESS_KEY
+        - name: VGW_BACKEND
+          value: posix
+        - name: VGW_BACKEND_ARG
+          value: /data
+        # global options; the WebGUI runs in the browser and calls S3 (and the admin API, served on the S3 port)
+        # at the public URL, so it needs that URL and CORS for its own origin
+        - name: VGW_ARGS
+          value: >-
+            --port :8333 --health /_/health
+            {{- if .Values.ui }}
+            --webui :8080
+            --webui-gateways {{ required "s3Url" .Values.s3Url }}
+            --webui-admin-gateways {{ .Values.s3Url }}
+            --cors-allow-origin {{ required "uiUrl" .Values.uiUrl }}
+            {{- end }}
+        ports:
+        - containerPort: 8333
+        {{- if .Values.ui }}
+        - containerPort: 8080
+        {{- end }}
+        readinessProbe:
+          httpGet:
+            path: /_/health
+            port: 8333
+          periodSeconds: 5
+        volumeMounts:
+        - name: data
+          mountPath: /data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: s3-data

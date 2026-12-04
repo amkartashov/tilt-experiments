@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq
+data:
+  # loaded from /etc/rabbitmq/conf.d/ by the official image
+  90-local.conf: |
+    # allow clients to declare non-durable, non-exclusive queues: RabbitMQ 4.x refuses them by default (with a
+    # connection error) unless this deprecated feature is permitted
+    deprecated_features.permit.transient_nonexcl_queues = true

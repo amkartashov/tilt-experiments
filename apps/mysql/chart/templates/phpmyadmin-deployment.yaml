@@ -1,0 +1,42 @@
+{{- if .Values.ui }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: phpmyadmin
+  labels:
+    app: phpmyadmin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: phpmyadmin
+  template:
+    metadata:
+      labels:
+        app: phpmyadmin
+      annotations:
+        # reads the password from Secret "mysql" at startup only
+        checksum/credentials: {{ .Values.rootPassword | sha256sum }}
+    spec:
+      containers:
+      - name: phpmyadmin
+        image: phpmyadmin:5.2.3-apache
+        env:
+        # logs in automatically as root
+        - name: PMA_HOST
+          value: mysql
+        - name: PMA_USER
+          value: root
+        - name: PMA_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql
+              key: root-password
+        ports:
+        - containerPort: 80
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          periodSeconds: 5
+{{- end }}

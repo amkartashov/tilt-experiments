@@ -1,0 +1,4 @@
+# generated files
+tmp/
+# local changes, merged into config.yaml by the Tiltfile
+config.local*.yaml

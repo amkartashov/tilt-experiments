@@ -1,0 +1,19 @@
+{{- if .Values.ui }}
+# Ingress (the cluster's default IngressClass: the local ingress controller), host from uiUrl
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: phpmyadmin
+spec:
+  rules:
+  - host: {{ (urlParse (required "uiUrl" .Values.uiUrl)).host }}
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: phpmyadmin
+            port:
+              number: 80
+{{- end }}

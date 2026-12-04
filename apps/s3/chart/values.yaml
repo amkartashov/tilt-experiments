@@ -1,0 +1,18 @@
+# Versity Gateway image
+image: versity/versitygw:v1.11.0
+
+# S3 credentials (required), set from cfg.s3 in apps/s3/app.star
+accessKey: ""
+secretKey: ""
+
+# bucket created if missing (on every install and upgrade); set from cfg.s3.bucket
+bucket: app
+
+# enable the Versity WebGUI (port 8080); set from cfg.s3.ui
+ui: true
+
+# public URLs as seen by the browser, also the Ingresses' hosts (s3Url required, uiUrl with ui), e.g.
+# https://s3.localhost.direct and https://ui-s3.localhost.direct: the WebGUI calls S3 at s3Url, which allows CORS for
+# uiUrl
+s3Url: ""
+uiUrl: ""

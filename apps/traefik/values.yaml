@@ -1,0 +1,9 @@
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik
+
+providers:
+  # CRDs only for the default certificate (TLSStore "default" in the controller's namespace)
+  kubernetesCRD:
+    namespaces: [traefik]

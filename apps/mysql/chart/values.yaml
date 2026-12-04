@@ -1,0 +1,11 @@
+# MySQL root password (required), set from cfg.mysql.root_password in apps/mysql/app.star.
+# Applied by MySQL only when its data volume is initialized.
+rootPassword: ""
+
+# database created when the data volume is initialized; set from cfg.mysql.database
+database: app
+
+# deploy phpMyAdmin, logged in as root; set from cfg.mysql.ui
+ui: true
+# its public URL, the Ingress' host (required with ui), e.g. https://ui-mysql.localhost.direct; set from app.star
+uiUrl: ""

@@ -1,0 +1,32 @@
+# Configuration of the local environment, read by Tiltfile as `cfg` (sections are structs, e.g. cfg.keycloak.users;
+# maps keyed by data - users, groups - stay dicts). Changes are applied by the running Tilt.
+# Secrets and local changes go into config.local.yaml (gitignored), merged over this file.
+
+# namespace all k8s resources are deployed to
+namespace: tilt
+
+# serve HTTPS with the public *.localhost.direct certificate
+tls: true
+
+mysql:
+  root_password: r00t-p455w0rd
+  # created when the data volume is initialized
+  database: app
+  # phpMyAdmin at http(s)://ui-mysql.localhost.direct
+  ui: true
+
+s3:
+  # deploy S3 (Versity Gateway)
+  enabled: true
+  access_key: s3-access-key
+  secret_key: s3-53cr37-k3y
+  # created if missing
+  bucket: app
+  # Versity WebGUI at http(s)://ui-s3.localhost.direct
+  ui: true
+
+rabbitmq:
+  user: admin
+  password: r4bb17mq-p455w0rd
+  # management UI at http(s)://ui-rabbitmq.localhost.direct
+  ui: true

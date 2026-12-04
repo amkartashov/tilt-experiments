@@ -1,0 +1,11 @@
+# RabbitMQ with the management plugin
+image: rabbitmq:4.4.0-management-alpine
+
+# credentials of the (only) user, administrator (required); set from cfg.rabbitmq
+user: ""
+password: ""
+
+# management UI (port 15672); set from cfg.rabbitmq.ui
+ui: true
+# its public URL, the Ingress' host (required with ui), e.g. https://ui-rabbitmq.localhost.direct; set from app.star
+uiUrl: ""
