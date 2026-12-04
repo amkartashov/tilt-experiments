@@ -3,9 +3,10 @@ s3 = load_dynamic('../s3/app.star')
 
 def app(cfg):
     """Apache Airflow (official chart, with its PostgreSQL) and its web UI and API; see README.md. Depends on
-    S3 and Snowflake, creates its S3 buckets cfg.airflow.logs_bucket (task logs) and cfg.airflow.dags_bucket (DAGs, the
-    only DAG bundle, filled from apps/airflow/dags with the button "Sync DAGs"); connections aws_default and
-    snowflake_default, in Airflow's database (resource airflow-connections), so they show in the UI."""
+    S3, Snowflake and MySQL, creates its S3 buckets cfg.airflow.logs_bucket (task logs) and cfg.airflow.dags_bucket
+    (DAGs, the only DAG bundle, filled from apps/airflow/dags with the button "Sync DAGs"); connections aws_default,
+    snowflake_default and mysql_default, in Airflow's database (resource airflow-connections), so they show in the
+    UI."""
     url = lib.url(cfg, 'airflow')
     # imported into Airflow's database (overwriting changes made in the UI) when Tilt starts and when they change;
     # aws_default also in the environment (takes precedence): task pods upload their logs after the task, when they
@@ -25,8 +26,17 @@ def app(cfg):
             'password': 'airflow',
             'extra': str(encode_json({'account': 'fakesnow', 'host': lib.hostname('snowflake'), 'port': 443})),
         },
+        # the app mysql, database cfg.mysql.database (source of the DAG mysql_to_snowflake); not HTTP, so at its Service
+        'mysql_default': {
+            'conn_type': 'mysql',
+            'host': 'mysql',
+            'port': 3306,
+            'login': 'root',
+            'password': cfg.mysql.root_password,
+            'schema': cfg.mysql.database,
+        },
     }
-    resource_deps = (['s3', 'snowflake'] +
+    resource_deps = (['s3', 'snowflake', 'mysql'] +
                      s3['bucket'](cfg, cfg.airflow.logs_bucket) + s3['bucket'](cfg, cfg.airflow.dags_bucket))
     lib.helm(cfg, 'airflow', {
         'createUserJob': {'defaultUser': {'username': cfg.airflow.user, 'password': cfg.airflow.password}},
