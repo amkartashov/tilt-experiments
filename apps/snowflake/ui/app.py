@@ -1,7 +1,8 @@
-"""Web UI for the Snowflake emulator (fakesnow, at SNOWFLAKE_HOST:SNOWFLAKE_PORT over HTTP): browse databases,
-schemas and tables in the sidebar, run SQL (several statements separated by ;)."""
+"""Web UI for the Snowflake emulator (fakesnow, at the URL SNOWFLAKE_URL): browse databases, schemas and tables in the
+sidebar, run SQL (several statements separated by ;)."""
 
 import os
+from urllib.parse import urlsplit
 
 import pandas as pd
 import snowflake.connector
@@ -13,9 +14,10 @@ st.set_page_config(page_title='Snowflake (fakesnow)', layout='wide')
 @st.cache_resource
 def connection():
     # fakesnow accepts any account, user and password
+    url = urlsplit(os.environ.get('SNOWFLAKE_URL', 'http://snowflake:8080'))
     return snowflake.connector.connect(
-        account='fakesnow', user='ui', password='ui', protocol='http',
-        host=os.environ.get('SNOWFLAKE_HOST', 'snowflake'), port=int(os.environ.get('SNOWFLAKE_PORT', '8080')),
+        account='fakesnow', user='ui', password='ui', protocol=url.scheme, host=url.hostname,
+        port=url.port or (443 if url.scheme == 'https' else 80),
         session_parameters={'CLIENT_OUT_OF_BAND_TELEMETRY_ENABLED': False})
 
 

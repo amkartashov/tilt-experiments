@@ -20,10 +20,9 @@ spec:
       - name: ui
         image: {{ .Values.uiImage.repository }}:{{ .Values.uiImage.tag }}
         env:
-        - name: SNOWFLAKE_HOST
-          value: snowflake
-        - name: SNOWFLAKE_PORT
-          value: "8080"
+        # fakesnow at its public URL
+        - name: SNOWFLAKE_URL
+          value: {{ required "url" .Values.url | quote }}
         ports:
         - containerPort: 8501
         readinessProbe:

@@ -11,10 +11,11 @@ def app(cfg):
     # aws_default also in the environment (takes precedence): task pods upload their logs after the task, when they
     # only see the environment
     connections = {
-        # S3 of the app s3 (task logs, DAG bundle, DAGs); its keys come from the environment (values.yaml)
+        # S3 of the app s3 at its public URL (task logs, DAG bundle, DAGs); its keys come from the environment
+        # (values.yaml)
         'aws_default': {
             'conn_type': 'aws',
-            'extra': str(encode_json({'endpoint_url': 'http://s3:8333', 'region_name': 'us-east-1'})),
+            'extra': str(encode_json({'endpoint_url': lib.url(cfg, 's3'), 'region_name': 'us-east-1'})),
         },
         # the app snowflake (fakesnow, any account, user and password) through Traefik: the hook always uses HTTPS,
         # *.localhost.direct resolves to Traefik in the cluster too (apps/traefik/app.star)
